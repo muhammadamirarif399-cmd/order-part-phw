@@ -1,6 +1,7 @@
 // Ganti dengan URL Cloudflare Worker setelah Worker di-deploy.
 const API_URL = 'https://website-order-api.muhammadamirarif399.workers.dev/';
-let token, role, saya, editId = '', data = {orders:[], nerci:[]};
+let token, role, saya, editId = '', data = {orders:[], nerci:[]}, daftarPN = [];
+const normPN = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 async function call(fn, ok, ...a) {
@@ -26,6 +27,7 @@ function masuk() {
     $('who').textContent = r.nama + ' (' + r.role.toLowerCase() + ')';
     $('login').hidden = true; $('app').hidden = false;
     tab(role === 'PLANNER' ? 'daftar' : 'order');
+        call('daftarPN', r => { daftarPN = r.map(x => ({...x, k: normPN(x.pn)})); }, token);
   }, $('nama').value, $('pin').value);
 }
 function tab(t) {
@@ -48,34 +50,34 @@ function tambah(p) {
 }
 function cek(el, diam) {
   if (!el.value.trim()) return;
+  const ket = el.closest('.part').querySelector('.ket');
+  if (daftarPN.length) {
+    const x = daftarPN.find(y => y.k === normPN(el.value));
+    el.className = x ? 'pn' : 'pn bad';
+    if (ket) ket.textContent = x ? x.nama : 'Belum terdaftar / belum lengkap, kalau dikirim akan masuk Nerci';
+    return;
+  }
   call('cekPN', r => {
     el.className = r[0].ok ? 'pn' : 'pn bad';
-    const ket = el.closest('.part').querySelector('.ket');
     if (ket) ket.textContent = r[0].ok ? r[0].nama : 'Belum terdaftar / belum lengkap, kalau dikirim akan masuk Nerci';
   }, token, [el.value]);
 }
 function saran(el) {
-  clearTimeout(el._t);
   const box = el.nextElementSibling;
-  const kata = el.value.trim();
-  if (kata.replace(/[^A-Za-z0-9]/g, '').length < 1) { box.style.display = 'none'; return; }
-  el._t = setTimeout(async () => {
-    try {
-      const r = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'API_CALL', fn: 'cariPN', args: [token, kata] })
-      });
-      const j = await r.json();
-      if (el.value.trim() !== kata) return;
-      const list = (j && j.ok && j.data) || [];
-      if (!list.length) { box.style.display = 'none'; return; }
-      box.innerHTML = list.map(x =>
-        '<div data-pn="' + esc(x.pn) + '" onmousedown="pilihPN(this)" style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #eee"><b>' + esc(x.pn) + '</b><br><small>' + esc(x.nama) + '</small></div>'
-      ).join('');
-      box.style.display = 'block';
-    } catch (e) { box.style.display = 'none'; }
-  }, 350);
+  const k = normPN(el.value);
+  if (!k || !daftarPN.length) { box.style.display = 'none'; return; }
+  const awal = [], tengah = [];
+  for (const x of daftarPN) {
+    if (x.k.startsWith(k)) awal.push(x);
+    else if (x.k.includes(k)) tengah.push(x);
+    if (awal.length >= 20) break;
+  }
+  const list = awal.concat(tengah).slice(0, 20);
+  if (!list.length) { box.style.display = 'none'; return; }
+  box.innerHTML = list.map(x =>
+    '<div data-pn="' + esc(x.pn) + '" onmousedown="pilihPN(this)" style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #eee"><b>' + esc(x.pn) + '</b><br><small>' + esc(x.nama) + '</small></div>'
+  ).join('');
+  box.style.display = 'block';
 }
 function pilihPN(el) {
   const input = el.closest('.part').querySelector('.pn');
