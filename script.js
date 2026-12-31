@@ -18,16 +18,20 @@ async function call(fn, ok, ...a) {
   } catch (e) {
     const submit = $('kirim');
     if (submit) submit.disabled = false;
+        const btn = document.querySelector('#login button');
+    if (btn) { btn.disabled = false; btn.textContent = 'Masuk'; }
     alert(e.message || 'Tidak dapat terhubung ke server.');
   }
 }
 function masuk() {
+  const btn = document.querySelector('#login button');
+  btn.disabled = true; btn.textContent = 'Memproses...';
   call('login', r => {
     token = r.token; role = r.role; saya = r.nama;
     $('who').textContent = r.nama + ' (' + r.role.toLowerCase() + ')';
     $('login').hidden = true; $('app').hidden = false;
     tab(role === 'PLANNER' ? 'daftar' : 'order');
-        muatDaftarPN();
+    muatDaftarPN();
   }, $('nama').value, $('pin').value);
 }
 function muatDaftarPN() {
