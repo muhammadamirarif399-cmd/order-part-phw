@@ -37,7 +37,7 @@ function muat() { call('getData', d => { data = d; gambar(); }, token); }
 function tambah(p) {
   const d = document.createElement('div');
   d.className = 'part';
-  d.innerHTML = '<span style="position:relative"><input class="pn" placeholder="Part number" autocomplete="off" style="width:100%;box-sizing:border-box" oninput="saran(this)" onchange="cek(this)" onblur="setTimeout(()=>{this.nextElementSibling.style.display=\'none\'},200)"><span class="saran" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:9;background:#fff;border:1px solid #ccc;border-radius:8px;max-height:240px;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.18)"></span></span><input class="qty" type="number" min="1" value="1" aria-label="Qty"><select class="batch" aria-label="Batch"><option>NEW</option><option>REMAN</option><option>REPAIRED</option></select><button class="alt" aria-label="Hapus part" onclick="this.parentNode.remove()">×</button><small></small>';
+  d.innerHTML = '<span style="position:relative"><input class="pn" placeholder="Part number" autocomplete="off" style="width:100%;box-sizing:border-box" oninput="saran(this)" onchange="cek(this)" onblur="setTimeout(()=>{this.nextElementSibling.style.display=\'none\'},200)"><span class="saran" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:9;background:#fff;border:1px solid #ccc;border-radius:8px;max-height:240px;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.18)"></span></span><input class="qty" type="number" min="1" value="1" aria-label="Qty"><select class="batch" aria-label="Batch"><option>NEW</option><option>REMAN</option><option>REPAIRED</option></select><button class="alt" aria-label="Hapus part" onclick="this.parentNode.remove()">×</button><small class="ket"></small>';
   $('parts').appendChild(d);
   if (p) {
     d.querySelector('.pn').value = p.pn;
@@ -50,8 +50,7 @@ function cek(el, diam) {
   if (!el.value.trim()) return;
   call('cekPN', r => {
     el.className = r[0].ok ? 'pn' : 'pn bad';
-    el.parentNode.querySelector('small').textContent = r[0].ok ? r[0].nama : 'Belum terdaftar, akan masuk Nerci';
-    if (!r[0].ok && !diam) alert(el.value + ' belum terdaftar. Cek tanda "-". Jika sudah benar, kirim order lalu lengkapi di menu Nerci.');
+    el.closest('.part').querySelector('.ket').textContent = r[0].ok ? r[0].nama : 'Belum terdaftar / belum lengkap, kalau dikirim akan masuk Nerci';
   }, token, [el.value]);
 }
 function saran(el) {
