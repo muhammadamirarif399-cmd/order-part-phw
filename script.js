@@ -37,7 +37,7 @@ function muat() { call('getData', d => { data = d; gambar(); }, token); }
 function tambah(p) {
   const d = document.createElement('div');
   d.className = 'part';
-  d.innerHTML = '<input class="pn" placeholder="Part number" onchange="cek(this)"><input class="qty" type="number" min="1" value="1" aria-label="Qty"><select class="batch" aria-label="Batch"><option>NEW</option><option>REMAN</option><option>REPAIRED</option></select><button class="alt" aria-label="Hapus part" onclick="this.parentNode.remove()">×</button><small></small>';
+  d.innerHTML = '<span style="position:relative"><input class="pn" placeholder="Part number" autocomplete="off" style="width:100%;box-sizing:border-box" oninput="saran(this)" onchange="cek(this)" onblur="setTimeout(()=>{this.nextElementSibling.style.display=\'none\'},200)"><span class="saran" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:9;background:#fff;border:1px solid #ccc;border-radius:8px;max-height:240px;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.18)"></span></span><input class="qty" type="number" min="1" value="1" aria-label="Qty"><select class="batch" aria-label="Batch"><option>NEW</option><option>REMAN</option><option>REPAIRED</option></select><button class="alt" aria-label="Hapus part" onclick="this.parentNode.remove()">×</button><small></small>';
   $('parts').appendChild(d);
   if (p) {
     d.querySelector('.pn').value = p.pn;
@@ -53,6 +53,35 @@ function cek(el, diam) {
     el.parentNode.querySelector('small').textContent = r[0].ok ? r[0].nama : 'Belum terdaftar, akan masuk Nerci';
     if (!r[0].ok && !diam) alert(el.value + ' belum terdaftar. Cek tanda "-". Jika sudah benar, kirim order lalu lengkapi di menu Nerci.');
   }, token, [el.value]);
+}
+function saran(el) {
+  clearTimeout(el._t);
+  const box = el.nextElementSibling;
+  const kata = el.value.trim();
+  if (kata.replace(/[^A-Za-z0-9]/g, '').length < 3) { box.style.display = 'none'; return; }
+  el._t = setTimeout(async () => {
+    try {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'API_CALL', fn: 'cariPN', args: [token, kata] })
+      });
+      const j = await r.json();
+      if (el.value.trim() !== kata) return;
+      const list = (j && j.ok && j.data) || [];
+      if (!list.length) { box.style.display = 'none'; return; }
+      box.innerHTML = list.map(x =>
+        '<div data-pn="' + esc(x.pn) + '" onmousedown="pilihPN(this)" style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #eee"><b>' + esc(x.pn) + '</b><br><small>' + esc(x.nama) + '</small></div>'
+      ).join('');
+      box.style.display = 'block';
+    } catch (e) { box.style.display = 'none'; }
+  }, 350);
+}
+function pilihPN(el) {
+  const input = el.closest('.part').querySelector('.pn');
+  input.value = el.dataset.pn;
+  el.parentNode.style.display = 'none';
+  cek(input);
 }
 const FIELD = ['bcs','unit','gl','tipe','desk','supply','notif','submo'];
 function kirim() {
