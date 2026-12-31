@@ -27,8 +27,27 @@ function masuk() {
     $('who').textContent = r.nama + ' (' + r.role.toLowerCase() + ')';
     $('login').hidden = true; $('app').hidden = false;
     tab(role === 'PLANNER' ? 'daftar' : 'order');
-        call('daftarPN', r => { daftarPN = r.map(x => ({...x, k: normPN(x.pn)})); }, token);
+        muatDaftarPN();
   }, $('nama').value, $('pin').value);
+}
+function muatDaftarPN() {
+  try {
+    const simpan = JSON.parse(localStorage.getItem('daftarPN') || '[]');
+    daftarPN = simpan.map(x => ({ pn: x[0], nama: x[1], k: normPN(x[0]) }));
+  } catch (e) {}
+  setTimeout(async () => {
+    try {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'API_CALL', fn: 'daftarPN', args: [token] })
+      });
+      const j = await r.json();
+      if (!j || !j.ok) return;
+      daftarPN = j.data.map(x => ({...x, k: normPN(x.pn)}));
+      try { localStorage.setItem('daftarPN', JSON.stringify(j.data.map(x => [x.pn, x.nama]))); } catch (e) {}
+    } catch (e) {}
+  }, 1500);
 }
 function tab(t) {
   ['order','daftar','nerci'].forEach(x => $(x).hidden = x !== t);
