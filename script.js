@@ -58,7 +58,7 @@ function saran(el) {
   clearTimeout(el._t);
   const box = el.nextElementSibling;
   const kata = el.value.trim();
-  if (kata.replace(/[^A-Za-z0-9]/g, '').length < 3) { box.style.display = 'none'; return; }
+  if (kata.replace(/[^A-Za-z0-9]/g, '').length < 1) { box.style.display = 'none'; return; }
   el._t = setTimeout(async () => {
     try {
       const r = await fetch(API_URL, {
