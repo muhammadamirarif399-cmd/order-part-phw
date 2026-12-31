@@ -50,7 +50,8 @@ function cek(el, diam) {
   if (!el.value.trim()) return;
   call('cekPN', r => {
     el.className = r[0].ok ? 'pn' : 'pn bad';
-    el.closest('.part').querySelector('.ket').textContent = r[0].ok ? r[0].nama : 'Belum terdaftar / belum lengkap, kalau dikirim akan masuk Nerci';
+    const ket = el.closest('.part').querySelector('.ket');
+    if (ket) ket.textContent = r[0].ok ? r[0].nama : 'Belum terdaftar / belum lengkap, kalau dikirim akan masuk Nerci';
   }, token, [el.value]);
 }
 function saran(el) {
